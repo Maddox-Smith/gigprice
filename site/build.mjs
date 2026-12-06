@@ -3,9 +3,13 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC = join(ROOT, 'src');
+// Cache-busting: GitHub Pages lets browsers cache files for 10 min, so a new page could run with an old engine.js.
+// Each asset URL carries a hash of its content; any change produces a new URL.
+const asset = (f) => `assets/${f}?v=${createHash('sha256').update(readFileSync(join(SRC, 'assets', f))).digest('hex').slice(0, 10)}`;
 const DIST = join(ROOT, 'dist');
 const cfg = JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8'));
 const data = JSON.parse(readFileSync(join(SRC, 'tools.json'), 'utf8'));
@@ -38,7 +42,7 @@ function layout({ path, title, description, body, jsonld = [], scripts = true })
 <meta property="og:site_name" content="${esc(cfg.name)}">
 <meta name="theme-color" content="#1f7a4d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="${asset('style.css')}">
 ${ld}
 </head>
 <body>
@@ -54,7 +58,7 @@ ${body}
 <p><a href="./">Home</a><a href="quote.html">Quote maker</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms &amp; disclaimer</a></p>
 <p>&copy; <span id="year">2026</span> ${esc(cfg.name)}. Estimates only — not financial, legal or tax advice. Nothing you enter leaves your browser.</p>
 </div></footer>
-${scripts ? '<script src="assets/engine.js"></script>\n<script src="assets/app.js"></script>' : ''}
+${scripts ? `<script src="${asset('engine.js')}"></script>\n<script src="${asset('app.js')}"></script>` : ''}
 </body>
 </html>
 `;

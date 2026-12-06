@@ -24,8 +24,13 @@
   }
 
   function renderJob(form, out) {
+    var model = form.getAttribute('data-model');
+    if (!E.models[model]) { // never show a price from the wrong formula (e.g. a stale cached engine)
+      out.innerHTML = '<p class="note">This calculator was just updated. Please refresh the page to load the latest version.</p>';
+      return;
+    }
     var input = readForm(form);
-    var r = E.priceJob(form.getAttribute('data-model'), input);
+    var r = E.priceJob(model, input);
     var hrs = (Math.round(r.hours * 100) / 100) + ' h (' + Math.round(r.hours * 60) + ' min)';
     out.innerHTML =
       '<p class="price-label">Suggested price</p>' +
