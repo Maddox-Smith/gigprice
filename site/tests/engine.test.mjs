@@ -1,0 +1,101 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const E = require('../src/assets/engine.js');
+
+const close = (a, b, eps = 0.01) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
+
+test('roundUp', () => {
+  assert.equal(E.roundUp(41, 5), 45);
+  assert.equal(E.roundUp(45, 5), 45);
+  assert.equal(E.roundUp(45.01, 5), 50);
+  close(E.roundUp(12.345, 0), 12.35);
+});
+
+test('lawn: 5000 sqft at 10000/h + 35 min = 1.0833 h', () => {
+  const r = E.priceJob('lawn', { area: 5000, speed: 10000, trim: 15, cleanup: 10, setup: 10, rate: 20, taxPct: 0, bufferPct: 0, roundTo: 0 });
+  close(r.hours, 0.5 + 35 / 60);
+  close(r.price, r.hours * 20);
+});
+
+test('tax gross-up leaves exactly desired pay', () => {
+  const r = E.priceJob('generic', { hours: 2, rate: 20, supplies: 10, taxPct: 20, bufferPct: 0, roundTo: 0 });
+  // price = 10 + 40/0.8 = 60; keep = (60-10)*0.8 = 40
+  close(r.price, 60);
+  close(r.keep, 40);
+  close(r.effectiveHourly, 20);
+});
+
+test('buffer and rounding never reduce take-home below target', () => {
+  const r = E.priceJob('generic', { hours: 1.3, rate: 23, supplies: 4, miles: 6, costPerMile: 0.25, taxPct: 15, bufferPct: 10, roundTo: 5 });
+  assert.ok(r.keep >= 1.3 * 23 - 1e-9);
+  assert.equal(r.price % 5, 0);
+});
+
+test('minimum applies', () => {
+  const r = E.priceJob('generic', { hours: 0.1, rate: 20, minimum: 30, roundTo: 1 });
+  assert.equal(r.price, 30);
+  assert.equal(r.minimumApplied, true);
+});
+
+test('bad / negative input is safe', () => {
+  const r = E.priceJob('lawn', { area: 'abc', speed: 0, rate: -5, taxPct: 500, roundTo: 1 });
+  assert.ok(Number.isFinite(r.price));
+  assert.ok(r.price >= 0);
+});
+
+test('unknown model falls back to generic', () => {
+  const r = E.priceJob('nope', { hours: 1, rate: 10, roundTo: 0 });
+  close(r.price, 10);
+});
+
+test('extra dogs and kids add labor', () => {
+  const d1 = E.priceJob('dogwalking', { walkMin: 30, handoffMin: 0, dogs: 1, perExtraDog: 5, rate: 20, roundTo: 0 });
+  const d3 = E.priceJob('dogwalking', { walkMin: 30, handoffMin: 0, dogs: 3, perExtraDog: 5, rate: 20, roundTo: 0 });
+  close(d3.price - d1.price, 10);
+  const k = E.priceJob('babysitting', { hours: 4, kids: 2, perExtraKidHr: 3, rate: 18, roundTo: 0 });
+  close(k.price, 4 * 18 + 4 * 3);
+});
+
+test('cleaning condition multiplier', () => {
+  const base = { bedrooms: 3, bathrooms: 2, sqft: 1800, baseMin: 45, minPerBath: 30, minPerBed: 20, minPer1000: 30, rate: 25, roundTo: 0 };
+  const a = E.priceJob('cleaning', { ...base, condition: 1 });
+  const b = E.priceJob('cleaning', { ...base, condition: 2 });
+  close(b.hours, a.hours * 2);
+  close(a.hours, (45 + 60 + 60 + 54) / 60);
+});
+
+test('snow depth scales time above 4 inches', () => {
+  const a = E.priceJob('snow', { area: 600, depth: 4, speed: 600, walkwayMin: 0, rate: 20, roundTo: 0 });
+  const b = E.priceJob('snow', { area: 600, depth: 8, speed: 600, walkwayMin: 0, rate: 20, roundTo: 0 });
+  const c = E.priceJob('snow', { area: 600, depth: 2, speed: 600, walkwayMin: 0, rate: 20, roundTo: 0 });
+  close(a.hours, 1); close(b.hours, 2); close(c.hours, 1);
+});
+
+test('detailing size multiplier', () => {
+  const r = E.priceJob('detailing', { packageHours: 2.5, vehicleSize: 1.5, rate: 20, roundTo: 0 });
+  close(r.hours, 3.75);
+});
+
+test('freelance rate', () => {
+  const r = E.freelanceRate({ goal: 40000, expenses: 3000, taxPct: 25, hoursPerWeek: 40, billablePct: 70, weeksOff: 4, roundTo: 5 });
+  // hours = 40*48*0.7 = 1344; revenue = 40000/0.75 + 3000 = 56333.33; rate = 41.91
+  close(r.billableHours, 1344);
+  close(r.rate, 56333.333 / 1344);
+  assert.equal(r.roundedRate, 45);
+});
+
+test('freelance zero hours does not divide by zero', () => {
+  assert.equal(E.freelanceRate({ goal: 1000, hoursPerWeek: 0 }).rate, 0);
+});
+
+test('quote totals with discount and tax', () => {
+  const t = E.quoteTotals([{ qty: 2, unit: 50 }, { qty: 1, unit: 25 }], 25, 10);
+  close(t.subtotal, 125); close(t.discount, 25); close(t.tax, 10); close(t.total, 110);
+  assert.equal(E.quoteTotals([{ qty: 1, unit: 10 }], 999, 0).total, 0);
+});
+
+test('money formatting', () => {
+  assert.equal(E.money(1234.5), '$1,234.50');
+});

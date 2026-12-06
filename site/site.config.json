@@ -1,0 +1,7 @@
+{
+  "name": "GigPrice",
+  "tagline": "Free pricing calculators for side hustles and small service jobs",
+  "baseUrl": "https://gigprice.github.io",
+  "_baseUrlNote": "PLACEHOLDER until the GitHub account/repo exists (APPROVAL-001). Change this one value, then run: node ops/workflow.mjs run release",
+  "contactNote": "No public email yet — added once a guardian-approved business inbox exists."
+}

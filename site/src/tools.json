@@ -1,0 +1,166 @@
+{
+  "common": [
+    {"name": "rate", "label": "Your desired pay per hour", "unit": "$", "default": 20, "step": 0.5, "min": 0, "help": "What you want to earn for each hour of work, before tax."},
+    {"name": "supplies", "label": "Supplies / fuel for equipment", "unit": "$", "default": 0, "step": 0.5, "min": 0, "help": "Everything you use up on this job."},
+    {"name": "miles", "label": "Travel distance (round trip)", "unit": "mi", "default": 0, "step": 0.5, "min": 0},
+    {"name": "costPerMile", "label": "Cost per mile", "unit": "$", "default": 0.25, "step": 0.01, "min": 0, "help": "Fuel plus wear. Enter 0 if you walk or bike."},
+    {"name": "taxPct", "label": "Tax set-aside", "unit": "%", "default": 15, "step": 1, "min": 0, "max": 90, "help": "Share of profit to save for taxes. See the tax note below."},
+    {"name": "bufferPct", "label": "Business buffer", "unit": "%", "default": 10, "step": 1, "min": 0, "help": "Extra margin for equipment replacement, slow weeks and growth."},
+    {"name": "minimum", "label": "Minimum job price", "unit": "$", "default": 0, "step": 1, "min": 0, "help": "Never charge less than this, even for tiny jobs."},
+    {"name": "roundTo", "label": "Round price up to nearest", "unit": "$", "default": 5, "step": 1, "min": 0}
+  ],
+  "tools": [
+    {
+      "slug": "lawn-mowing-price-calculator",
+      "model": "lawn",
+      "job": "Lawn mowing",
+      "nav": "Lawn mowing",
+      "title": "Lawn Mowing Price Calculator — How Much to Charge per Lawn",
+      "h1": "Lawn mowing price calculator",
+      "description": "Work out how much to charge to mow a lawn from its size, your mowing speed, travel and supplies. Free, no signup, and it shows exactly how the price is built.",
+      "lead": "Enter the lawn size and how fast you mow. GigPrice turns your time and costs into a fair price that still pays you what you want per hour after taxes.",
+      "overrides": {"supplies": 3, "minimum": 30},
+      "inputs": [
+        {"name": "area", "label": "Lawn area to mow", "unit": "sq ft", "default": 5000, "step": 100, "min": 0, "help": "Rough guide: length × width of each grassy section. 1 acre = 43,560 sq ft."},
+        {"name": "speed", "label": "Your mowing speed", "unit": "sq ft/h", "default": 10000, "step": 500, "min": 1, "help": "Time yourself on a lawn you know the size of. Riding mowers are much faster than push mowers."},
+        {"name": "trim", "label": "Trimming & edging", "unit": "min", "default": 15, "step": 5, "min": 0},
+        {"name": "cleanup", "label": "Blowing / bagging clippings", "unit": "min", "default": 10, "step": 5, "min": 0},
+        {"name": "setup", "label": "Unload, setup & pack up", "unit": "min", "default": 10, "step": 5, "min": 0}
+      ],
+      "sections": [
+        {"h": "How this lawn mowing price is calculated", "p": ["Mowing time is your lawn area divided by your real mowing speed, plus the minutes you spend trimming, cleaning up and setting up. That time is multiplied by the hourly pay you want.", "Then GigPrice adds your supplies and travel costs, grosses the price up so the tax you set aside does not come out of your pay, and adds a small business buffer. Finally it applies your minimum job price and rounds up."]},
+        {"h": "Tips for pricing lawn jobs", "p": ["Time yourself. The single biggest error in lawn pricing is guessing your mowing speed. Mow a lawn you can measure and divide the area by the minutes it took.", "Set a minimum. Small lawns still cost you travel and setup time, so a minimum job price protects you.", "Charge more for the first cut if the grass is overgrown — it can take far longer than a regular weekly mow. Run the calculator twice with a slower speed for the first visit."]}
+      ],
+      "faq": [
+        {"q": "Should I charge per hour or per lawn?", "a": "Most customers prefer a fixed price per visit. Use this calculator to turn your hourly target into a per-lawn price, so you get the best of both."},
+        {"q": "How do I measure a lawn without tools?", "a": "Pace it out: one normal adult step is roughly 2.5 feet. Multiply length by width for each rectangle of grass and add them up, or use the measure tool in an online map."}
+      ]
+    },
+    {
+      "slug": "house-cleaning-price-calculator",
+      "model": "cleaning",
+      "job": "House cleaning",
+      "nav": "House cleaning",
+      "title": "House Cleaning Price Calculator — Price by Room",
+      "h1": "House cleaning price calculator",
+      "description": "Estimate a house cleaning price from bedrooms, bathrooms, square footage and condition. Free cleaning quote calculator with a full cost breakdown.",
+      "lead": "Price a regular or deep clean from the size of the home. Adjust the minutes per room to match how fast you actually work.",
+      "overrides": {"supplies": 8, "minimum": 60, "rate": 25},
+      "inputs": [
+        {"name": "bedrooms", "label": "Bedrooms", "default": 3, "step": 1, "min": 0},
+        {"name": "bathrooms", "label": "Bathrooms", "default": 2, "step": 0.5, "min": 0},
+        {"name": "sqft", "label": "Home size", "unit": "sq ft", "default": 1800, "step": 100, "min": 0},
+        {"name": "condition", "label": "Type of clean", "type": "select", "default": "1", "options": [["1", "Regular / maintenance clean"], ["1.5", "Deep clean (×1.5 time)"], ["2", "Move-out or very dirty (×2 time)"]]},
+        {"name": "baseMin", "label": "Kitchen & living areas", "unit": "min", "default": 45, "step": 5, "min": 0},
+        {"name": "minPerBath", "label": "Minutes per bathroom", "unit": "min", "default": 30, "step": 5, "min": 0},
+        {"name": "minPerBed", "label": "Minutes per bedroom", "unit": "min", "default": 20, "step": 5, "min": 0},
+        {"name": "minPer1000", "label": "Floors & dusting per 1,000 sq ft", "unit": "min", "default": 30, "step": 5, "min": 0}
+      ],
+      "sections": [
+        {"h": "How this cleaning price is calculated", "p": ["The calculator adds up time for the kitchen and living areas, each bathroom, each bedroom, and floors and dusting based on square footage. A deep or move-out clean multiplies that time.", "Your hourly pay, supplies and travel are then turned into a price that still leaves you your target pay after setting aside tax."]},
+        {"h": "Tips for pricing cleaning jobs", "p": ["Walk through or ask for photos before quoting a first clean. Condition changes the time more than size does.", "Track your real minutes per room for your first few jobs, then update the defaults here so every future quote is accurate.", "Quote recurring cleans separately: a home cleaned every two weeks usually takes less time than a first visit."]}
+      ],
+      "faq": [
+        {"q": "Who pays for cleaning supplies?", "a": "Either can work, but agree in advance. If you bring supplies, include their cost in the Supplies field so it is built into your price."},
+        {"q": "Should deep cleans cost more?", "a": "Yes — they take longer. Pick the deep clean option and the calculator increases the time, and therefore the price, automatically."}
+      ]
+    },
+    {
+      "slug": "dog-walking-rate-calculator",
+      "model": "dogwalking",
+      "job": "Dog walking",
+      "nav": "Dog walking",
+      "title": "Dog Walking Rate Calculator — How Much to Charge per Walk",
+      "h1": "Dog walking rate calculator",
+      "description": "Calculate a per-walk dog walking price from walk length, number of dogs and travel. Free, private, no signup.",
+      "lead": "Set your walk length and how many dogs, and get a per-walk price that covers your time, travel and extra dogs.",
+      "overrides": {"minimum": 15, "roundTo": 1},
+      "inputs": [
+        {"name": "walkMin", "label": "Walk length", "unit": "min", "default": 30, "step": 5, "min": 0},
+        {"name": "handoffMin", "label": "Pickup, drop-off & leash time", "unit": "min", "default": 10, "step": 5, "min": 0},
+        {"name": "dogs", "label": "Number of dogs", "default": 1, "step": 1, "min": 1},
+        {"name": "perExtraDog", "label": "Extra charge per additional dog", "unit": "$", "default": 5, "step": 1, "min": 0}
+      ],
+      "sections": [
+        {"h": "How this dog walking rate is calculated", "p": ["Your time includes the walk itself plus getting the dog ready and returning it. Extra dogs add a flat amount each, because walking several dogs is harder and riskier.", "Travel and any supplies (waste bags, treats) are added, and the price is grossed up for your tax set-aside."]},
+        {"h": "Tips for dog walkers", "p": ["Meet each dog and owner first, and only walk dogs you can safely control.", "Charge for travel time if clients are far apart — or group your walks by neighborhood so travel stays low."]}
+      ],
+      "faq": [
+        {"q": "Should I charge more for multiple dogs?", "a": "Usually yes. Enter your extra charge per additional dog and it is added to every walk."},
+        {"q": "Is a 30-minute or 60-minute walk better to offer?", "a": "Offer both. Run the calculator for each length so your prices are consistent."}
+      ]
+    },
+    {
+      "slug": "babysitting-rate-calculator",
+      "model": "babysitting",
+      "job": "Babysitting",
+      "nav": "Babysitting",
+      "title": "Babysitting Rate Calculator — How Much to Charge per Hour",
+      "h1": "Babysitting rate calculator",
+      "description": "Work out a babysitting rate for any number of kids and hours, including travel. Free babysitting pay calculator with a clear breakdown.",
+      "lead": "Pick your base hourly rate, add a little for each extra child, and see the total for the night.",
+      "overrides": {"rate": 18, "roundTo": 1, "taxPct": 0, "bufferPct": 0},
+      "inputs": [
+        {"name": "hours", "label": "Hours of babysitting", "unit": "h", "default": 4, "step": 0.5, "min": 0},
+        {"name": "kids", "label": "Number of children", "default": 2, "step": 1, "min": 1},
+        {"name": "perExtraKidHr", "label": "Extra per hour for each additional child", "unit": "$", "default": 3, "step": 0.5, "min": 0}
+      ],
+      "sections": [
+        {"h": "How this babysitting total is calculated", "p": ["Total = hours × your base rate, plus an extra hourly amount for each child after the first, plus any travel cost.", "The tax set-aside and buffer start at 0% here because many babysitters are paid casually; set them if you run babysitting as a business."]},
+        {"h": "Tips for babysitters", "p": ["Agree the rate, end time and what happens if parents are late before the night starts.", "Certifications such as first aid or CPR are worth mentioning to families — and can justify a higher base rate."]}
+      ],
+      "faq": [
+        {"q": "Do babysitters charge more for more kids?", "a": "Commonly, yes. Set your extra hourly amount per additional child and the calculator includes it."},
+        {"q": "What about late-night hours?", "a": "Some sitters charge a higher rate after a set time. Run the calculator twice — once for the normal hours and once for the late hours at your late rate — and add them."}
+      ]
+    },
+    {
+      "slug": "car-detailing-price-calculator",
+      "model": "detailing",
+      "job": "Car detailing",
+      "nav": "Car detailing",
+      "title": "Car Detailing Price Calculator — Wash & Detail Prices",
+      "h1": "Car detailing price calculator",
+      "description": "Price a car wash or detailing job by package and vehicle size. Covers products, travel and your hourly target. Free, no signup.",
+      "lead": "Choose a package and vehicle size to get a detailing price built from your real time and product costs.",
+      "overrides": {"supplies": 12, "rate": 25, "minimum": 40},
+      "inputs": [
+        {"name": "packageHours", "label": "Package", "type": "select", "default": "2.5", "options": [["1", "Exterior wash (about 1 h)"], ["2.5", "Interior + exterior (about 2.5 h)"], ["4", "Full detail (about 4 h)"]], "help": "Times are starting points — replace them with your own timings."},
+        {"name": "vehicleSize", "label": "Vehicle size", "type": "select", "default": "1", "options": [["1", "Car / small"], ["1.25", "SUV / crossover (×1.25)"], ["1.5", "Truck / van / 3-row (×1.5)"]]}
+      ],
+      "sections": [
+        {"h": "How this detailing price is calculated", "p": ["Time = package hours × a size multiplier. That time is paid at your hourly target, products and travel are added, and the total is grossed up for your tax set-aside and buffer."]},
+        {"h": "Tips for detailing pricing", "p": ["Time your first few jobs for each package and adjust. Very dirty interiors, pet hair and stains can double interior time.", "Mobile detailing costs you travel and water/power logistics — make sure your minimum price covers a short job."]}
+      ],
+      "faq": [
+        {"q": "Should I charge more for SUVs and trucks?", "a": "Yes, larger vehicles take longer. The size multiplier handles this."},
+        {"q": "How much product does a detail use?", "a": "It depends heavily on your products. Divide what a bottle costs by how many cars it lasts, add it up, and enter that as supplies."}
+      ]
+    },
+    {
+      "slug": "snow-shoveling-price-calculator",
+      "model": "snow",
+      "job": "Snow shoveling",
+      "nav": "Snow shoveling",
+      "title": "Snow Shoveling Price Calculator — Price a Driveway",
+      "h1": "Snow shoveling price calculator",
+      "description": "Calculate how much to charge to shovel a driveway from its size and the snow depth. Free snow removal price calculator.",
+      "lead": "Enter the driveway size and how much snow fell. Deeper snow takes longer, and the price rises with it.",
+      "overrides": {"minimum": 20, "taxPct": 0},
+      "inputs": [
+        {"name": "area", "label": "Driveway area", "unit": "sq ft", "default": 600, "step": 50, "min": 0, "help": "A typical two-car driveway is roughly 20 ft wide; multiply by its length."},
+        {"name": "depth", "label": "Snow depth", "unit": "in", "default": 4, "step": 1, "min": 0},
+        {"name": "speed", "label": "Your shoveling speed (up to 4 in)", "unit": "sq ft/h", "default": 600, "step": 50, "min": 1, "help": "Time yourself once and update this."},
+        {"name": "walkwayMin", "label": "Walkways & steps", "unit": "min", "default": 10, "step": 5, "min": 0}
+      ],
+      "sections": [
+        {"h": "How this snow shoveling price is calculated", "p": ["Shoveling time = driveway area ÷ your speed. Your speed is for up to 4 inches of snow; above that, time grows in proportion to depth (8 inches takes about twice as long). Walkway minutes are added, then your pay, costs and tax set-aside are built into the price."]},
+        {"h": "Safety and pricing tips", "p": ["Shoveling heavy snow is hard physical work. Take breaks, lift with your legs, and do not take jobs you cannot do safely.", "Offer a per-storm price to regular customers and agree in advance what depth triggers a visit."]}
+      ],
+      "faq": [
+        {"q": "Should I charge more for deep or wet snow?", "a": "Yes. Increase the depth, or lower your shoveling speed for heavy wet snow, and the price will rise."},
+        {"q": "Should I salt or sand too?", "a": "If you do, add the product cost under Supplies and a few minutes to walkway time."}
+      ]
+    }
+  ]
+}
