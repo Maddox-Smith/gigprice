@@ -100,6 +100,20 @@ test('pet sitting visits, extra pets, overnights and holiday surcharge', () => {
   assert.ok(isFinite(e.price) && e.price >= 0);
 });
 
+test('tutoring: prep and travel time, level multiplier, group students', () => {
+  const base = { sessionMin: 60, prepMin: 15, travelMin: 0, students: 1, perExtraStudent: 8, level: 1, rate: 20, roundTo: 0 };
+  const a = E.priceJob('tutoring', base);
+  close(a.hours, 1.25); close(a.labor, 25);
+  const b = E.priceJob('tutoring', { ...base, level: 1.25 });
+  close(b.labor, 25 * 1.25);
+  const c = E.priceJob('tutoring', { ...base, students: 3 });
+  close(c.labor, 25 + 16);
+  const d = E.priceJob('tutoring', { ...base, travelMin: 30 });
+  close(d.hours, 1.75);
+  const e = E.priceJob('tutoring', { ...base, level: 'x', students: -4, sessionMin: 'abc' });
+  assert.ok(isFinite(e.price) && e.price >= 0);
+});
+
 test('detailing size multiplier', () => {
   const r = E.priceJob('detailing', { packageHours: 2.5, vehicleSize: 1.5, rate: 20, roundTo: 0 });
   close(r.hours, 3.75);

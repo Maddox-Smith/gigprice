@@ -47,6 +47,17 @@
       if (holiday > 0) notes.push('Holiday surcharge applied to your pay for visits and extra pets.');
       return { hours: hours, laborBonus: extraPets + base * holiday + nights, notes: notes };
     },
+    tutoring: function (i) {
+      var mins = Math.max(0, num(i.sessionMin, 60)) + Math.max(0, num(i.prepMin)) + Math.max(0, num(i.travelMin));
+      var hours = mins / 60;
+      var level = clamp(num(i.level, 1), 0.5, 3);
+      var students = Math.max(1, Math.round(num(i.students, 1)));
+      var levelBonus = hours * Math.max(0, num(i.rate)) * (level - 1);
+      var notes = ['Paid time = session + preparation + travel minutes, so the price covers all the time the session really takes.'];
+      if (level !== 1) notes.push('Subject level changes your hourly rate by ' + Math.round((level - 1) * 100) + '%.');
+      if (students > 1) notes.push('Each extra student in the group adds a flat amount per session.');
+      return { hours: hours, laborBonus: levelBonus + (students - 1) * Math.max(0, num(i.perExtraStudent)), notes: notes };
+    },
     babysitting: function (i) {
       var kids = Math.max(1, Math.round(num(i.kids, 1)));
       var hours = Math.max(0, num(i.hours));

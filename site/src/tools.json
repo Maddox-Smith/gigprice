@@ -537,6 +537,125 @@
       ]
     },
     {
+      "slug": "tutoring-rate-calculator",
+      "model": "tutoring",
+      "job": "Tutoring session",
+      "nav": "Tutoring",
+      "title": "Tutoring Rate Calculator — How Much to Charge per Hour",
+      "description": "Work out a fair tutoring rate per session, counting prep and travel time, subject level and group sessions. Free, private, no signup.",
+      "h1": "Tutoring rate calculator",
+      "lead": "Enter how long a session lasts, how long you spend preparing and traveling, and the subject level. GigPrice turns all of that time into a per-session price.",
+      "overrides": {
+        "minimum": 15
+      },
+      "inputs": [
+        {
+          "name": "sessionMin",
+          "label": "Session length",
+          "unit": "min",
+          "default": 60,
+          "step": 15,
+          "min": 0
+        },
+        {
+          "name": "prepMin",
+          "label": "Preparation per session",
+          "unit": "min",
+          "default": 15,
+          "step": 5,
+          "min": 0,
+          "help": "Planning, making practice questions, marking homework, writing a note to the parent."
+        },
+        {
+          "name": "travelMin",
+          "label": "Travel time (round trip)",
+          "unit": "min",
+          "default": 0,
+          "step": 5,
+          "min": 0,
+          "help": "Leave at 0 for online sessions or if the student comes to you. Add mileage below under travel distance."
+        },
+        {
+          "name": "level",
+          "label": "Subject level",
+          "type": "select",
+          "default": "1",
+          "options": [
+            [
+              "0.9",
+              "Homework help / reading (−10%)"
+            ],
+            [
+              "1",
+              "Elementary or middle school"
+            ],
+            [
+              "1.25",
+              "High school (+25%)"
+            ],
+            [
+              "1.5",
+              "Test prep or advanced (+50%)"
+            ]
+          ]
+        },
+        {
+          "name": "students",
+          "label": "Students in the session",
+          "unit": "",
+          "default": 1,
+          "step": 1,
+          "min": 1
+        },
+        {
+          "name": "perExtraStudent",
+          "label": "Extra per additional student",
+          "unit": "$",
+          "default": 8,
+          "step": 1,
+          "min": 0,
+          "help": "Small groups (siblings, friends) cost each family less, while you still earn more per hour."
+        }
+      ],
+      "sections": [
+        {
+          "h": "How this tutoring rate is calculated",
+          "p": [
+            "Paid time = session + preparation + travel minutes. Many new tutors only charge for the hour they're with the student and forget the planning and the trip, which can quietly cut their real hourly pay by a third. Your hourly rate is adjusted for the subject level, each extra student in a group adds a flat amount, and travel costs, supplies and the tax set-aside are added on top.",
+            "Use Supplies for things you hand over or use up: workbooks, printed worksheets, flashcards."
+          ]
+        },
+        {
+          "h": "Packages and regular students",
+          "p": [
+            "Offer a weekly slot and a small discount for paying for four sessions up front. You get steady income, and the family gets a lower price per session. Work out the single-session price here first, then take a few percent off for the package.",
+            "Agree a cancellation rule in advance, for example: sessions cancelled with less than 24 hours' notice are charged in full."
+          ]
+        },
+        {
+          "h": "Staying safe and professional",
+          "p": [
+            "Meet in a public place such as a library, or at the student's home with a parent there. For online sessions, use a platform the family is comfortable with and keep messages with the parent, not just the student.",
+            "If you are under 18 yourself, agree with a parent or guardian where and when you tutor, and how you're paid."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Should I charge for preparation time?",
+          "a": "Yes, either as a separate amount or built into the session price. This calculator builds it in, so the family sees one simple per-session price."
+        },
+        {
+          "q": "How much more should I charge for high school or test prep?",
+          "a": "Harder subjects take more expertise and more preparation, so many tutors charge more for them. The level option raises or lowers your hourly rate. Adjust the percentage to match your experience."
+        },
+        {
+          "q": "How do I price group tutoring?",
+          "a": "Charge a base price for the session plus a smaller amount for each extra student. Each family pays less than one-to-one, and you earn more for the same hour."
+        }
+      ]
+    },
+    {
       "slug": "car-detailing-price-calculator",
       "model": "detailing",
       "job": "Car detailing",
