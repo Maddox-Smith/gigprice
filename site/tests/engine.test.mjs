@@ -86,6 +86,20 @@ test('christmas lights install time, take-down and light cost', () => {
   assert.ok(isFinite(d.price) && d.price > 0);
 });
 
+test('pet sitting visits, extra pets, overnights and holiday surcharge', () => {
+  const base = { days: 3, visitsPerDay: 2, minPerVisit: 30, pets: 1, perExtraPet: 3, nights: 0, perNight: 40, holidayPct: 0, rate: 20, roundTo: 0 };
+  const a = E.priceJob('petsitting', base);
+  close(a.hours, 3); close(a.labor, 60);
+  const b = E.priceJob('petsitting', { ...base, pets: 3 });
+  close(b.labor, 60 + 2 * 3 * 6); // 2 extra pets x $3 x 6 visits
+  const c = E.priceJob('petsitting', { ...base, nights: 2 });
+  close(c.labor, 140); close(c.hours, 3);
+  const d = E.priceJob('petsitting', { ...base, pets: 2, holidayPct: 50 });
+  close(d.labor, (60 + 18) * 1.5);
+  const e = E.priceJob('petsitting', { ...base, days: 'x', visitsPerDay: -2 });
+  assert.ok(isFinite(e.price) && e.price >= 0);
+});
+
 test('detailing size multiplier', () => {
   const r = E.priceJob('detailing', { packageHours: 2.5, vehicleSize: 1.5, rate: 20, roundTo: 0 });
   close(r.hours, 3.75);

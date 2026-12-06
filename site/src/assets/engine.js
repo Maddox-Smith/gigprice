@@ -34,6 +34,19 @@
       var mins = Math.max(0, num(i.walkMin, 30)) + Math.max(0, num(i.handoffMin, 10));
       return { hours: mins / 60, laborBonus: (dogs - 1) * Math.max(0, num(i.perExtraDog)), notes: ['Includes pickup/drop-off minutes. Each extra dog adds a flat amount.'] };
     },
+    petsitting: function (i) {
+      var visits = Math.max(0, Math.round(num(i.days, 1))) * Math.max(0, Math.round(num(i.visitsPerDay, 2)));
+      var hours = visits * Math.max(0, num(i.minPerVisit, 30)) / 60;
+      var pets = Math.max(1, Math.round(num(i.pets, 1)));
+      var extraPets = (pets - 1) * Math.max(0, num(i.perExtraPet)) * visits;
+      var nights = Math.max(0, Math.round(num(i.nights))) * Math.max(0, num(i.perNight));
+      var holiday = clamp(num(i.holidayPct), 0, 200) / 100;
+      var base = hours * Math.max(0, num(i.rate)) + extraPets;
+      var notes = ['Visit time = days × visits per day × minutes per visit. Extra pets add a flat amount per visit.'];
+      if (nights > 0) notes.push('Overnight stays are a flat amount per night, not counted as working hours.');
+      if (holiday > 0) notes.push('Holiday surcharge applied to your pay for visits and extra pets.');
+      return { hours: hours, laborBonus: extraPets + base * holiday + nights, notes: notes };
+    },
     babysitting: function (i) {
       var kids = Math.max(1, Math.round(num(i.kids, 1)));
       var hours = Math.max(0, num(i.hours));

@@ -350,6 +350,126 @@
       ]
     },
     {
+      "slug": "pet-sitting-rate-calculator",
+      "model": "petsitting",
+      "job": "Pet sitting",
+      "nav": "Pet sitting",
+      "title": "Pet Sitting Rate Calculator — Drop-In & Overnight Prices",
+      "h1": "Pet sitting rate calculator",
+      "description": "Work out what to charge for pet sitting: drop-in visits, extra pets, overnight stays and holiday rates. Free, private, no signup.",
+      "lead": "Enter how many days, how many visits a day and how long each visit takes. Add extra pets, overnight stays or a holiday surcharge and get one total for the whole booking.",
+      "overrides": {
+        "minimum": 20
+      },
+      "inputs": [
+        {
+          "name": "days",
+          "label": "Number of days",
+          "unit": "days",
+          "default": 3,
+          "step": 1,
+          "min": 0
+        },
+        {
+          "name": "visitsPerDay",
+          "label": "Visits per day",
+          "unit": "",
+          "default": 2,
+          "step": 1,
+          "min": 0,
+          "help": "Dogs usually need 2–3 visits a day; cats are often fine with 1."
+        },
+        {
+          "name": "minPerVisit",
+          "label": "Minutes per visit",
+          "unit": "min",
+          "default": 30,
+          "step": 5,
+          "min": 0,
+          "help": "Feeding, fresh water, a walk or play, litter or cleanup, and a quick update photo for the owner."
+        },
+        {
+          "name": "pets",
+          "label": "Number of pets",
+          "unit": "",
+          "default": 1,
+          "step": 1,
+          "min": 1
+        },
+        {
+          "name": "perExtraPet",
+          "label": "Extra per additional pet, per visit",
+          "unit": "$",
+          "default": 3,
+          "step": 0.5,
+          "min": 0
+        },
+        {
+          "name": "nights",
+          "label": "Overnight stays",
+          "unit": "nights",
+          "default": 0,
+          "step": 1,
+          "min": 0,
+          "help": "Only if you sleep at the home. Needs a parent's OK if you are under 18."
+        },
+        {
+          "name": "perNight",
+          "label": "Flat rate per overnight stay",
+          "unit": "$",
+          "default": 40,
+          "step": 5,
+          "min": 0
+        },
+        {
+          "name": "holidayPct",
+          "label": "Holiday surcharge",
+          "unit": "%",
+          "default": 0,
+          "step": 5,
+          "min": 0,
+          "help": "Many sitters add 25–50% over Christmas, New Year and Thanksgiving, when demand is highest."
+        }
+      ],
+      "sections": [
+        {
+          "h": "How this pet sitting rate is calculated",
+          "p": [
+            "Visit time = days × visits per day × minutes per visit, paid at your hourly rate. Each extra pet adds a flat amount per visit. Overnight stays are a flat price per night, because you are mostly present rather than working. A holiday surcharge raises your pay for visits and extra pets. Travel, supplies, the tax set-aside and your buffer are then added.",
+            "For travel, enter the total round-trip miles for all visits (for example, 6 visits × 2 miles = 12 miles)."
+          ]
+        },
+        {
+          "h": "Before you take a booking",
+          "p": [
+            "Meet the pet and owner first. Write down feeding amounts, medicines, the vet's phone number, an emergency contact and how to get in and lock up.",
+            "If you are under 18, agree every job with a parent or guardian, especially overnight stays and anything involving house keys."
+          ]
+        },
+        {
+          "h": "Pricing tips",
+          "p": [
+            "Quote the whole booking as one price so the owner knows the total up front.",
+            "Holidays are the busiest time for pet sitting. Book regular clients early and charge a holiday rate for peak dates."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Should I charge per visit or per day?",
+          "a": "Per visit is clearest, because a 15-minute cat check and a 45-minute dog walk are different jobs. This calculator builds the per-visit price into one total."
+        },
+        {
+          "q": "How much more should I charge for extra pets?",
+          "a": "A few dollars per extra pet per visit is common. Increase it if the extra pet adds real work, such as a second walk or medication."
+        },
+        {
+          "q": "Do I charge for overnight stays by the hour?",
+          "a": "Usually not. Most sitters charge a flat nightly rate on top of the daytime visits, which this calculator supports."
+        }
+      ]
+    },
+    {
       "slug": "babysitting-rate-calculator",
       "model": "babysitting",
       "job": "Babysitting",
