@@ -73,6 +73,19 @@ test('snow depth scales time above 4 inches', () => {
   close(a.hours, 1); close(b.hours, 2); close(c.hours, 1);
 });
 
+test('christmas lights install time, take-down and light cost', () => {
+  const base = { roofline: 120, speed: 60, bushes: 3, minPerBush: 10, trees: 1, minPerTree: 30, setupMin: 20, rate: 20, roundTo: 0 };
+  const a = E.priceJob('lights', { ...base, takedown: 0 });
+  close(a.hours, (120 + 30 + 30 + 20) / 60); // 2h roofline + 80 min
+  const b = E.priceJob('lights', { ...base, takedown: 1, takedownPct: 50 });
+  close(b.hours, a.hours * 1.5);
+  const c = E.priceJob('lights', { ...base, takedown: 0, lightsPerFt: 0.5, supplies: 4 });
+  close(c.supplies, 64); // 120 ft x $0.50 + $4
+  close(c.price - a.price, 64);
+  const d = E.priceJob('lights', { ...base, takedown: 1, takedownPct: 'abc', speed: 0 });
+  assert.ok(isFinite(d.price) && d.price > 0);
+});
+
 test('detailing size multiplier', () => {
   const r = E.priceJob('detailing', { packageHours: 2.5, vehicleSize: 1.5, rate: 20, roundTo: 0 });
   close(r.hours, 3.75);

@@ -73,6 +73,7 @@
       if (form.getAttribute('data-kind') === 'freelance') renderFreelance(form, out); else renderJob(form, out);
     };
     form.addEventListener('input', run);
+    form.addEventListener('change', run); // older browsers fire only 'change' on <select>
     form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
     var reset = form.querySelector('[data-action="reset"]');
     if (reset) reset.addEventListener('click', function () { form.reset(); try { localStorage.removeItem(key); } catch (e) {} run(); });

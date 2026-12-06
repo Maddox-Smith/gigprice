@@ -51,6 +51,18 @@
       var mins = (area / speed) * depthFactor * 60 + Math.max(0, num(i.walkwayMin));
       return { hours: mins / 60, notes: ['Shoveling speed is for up to 4 in of snow; deeper snow scales time proportionally.'] };
     },
+    lights: function (i) {
+      var roof = Math.max(0, num(i.roofline));
+      var speed = Math.max(1, num(i.speed, 60));
+      var installMin = (roof / speed) * 60 +
+        Math.max(0, num(i.bushes)) * Math.max(0, num(i.minPerBush, 10)) +
+        Math.max(0, num(i.trees)) * Math.max(0, num(i.minPerTree, 30)) +
+        Math.max(0, num(i.setupMin));
+      var takedown = num(i.takedown) > 0 ? installMin * clamp(num(i.takedownPct, 40), 0, 200) / 100 : 0;
+      var notes = ['Install time = roofline feet ÷ your hanging speed, plus minutes per bush, per tree and for setup.'];
+      if (takedown > 0) notes.push('Take-down visit adds ' + Math.round(takedown) + ' min (a % of install time) and is included in this price.');
+      return { hours: (installMin + takedown) / 60, extraSupplies: roof * Math.max(0, num(i.lightsPerFt)), notes: notes };
+    },
     generic: function (i) {
       return { hours: Math.max(0, num(i.hours, 1)), notes: [] };
     }
@@ -70,7 +82,7 @@
     var rate = Math.max(0, num(input.rate));
     var labor = hours * rate + Math.max(0, num(m.laborBonus));
     var travel = Math.max(0, num(input.miles)) * Math.max(0, num(input.costPerMile));
-    var supplies = Math.max(0, num(input.supplies));
+    var supplies = Math.max(0, num(input.supplies)) + Math.max(0, num(m.extraSupplies));
     var costs = travel + supplies;
     var tax = clamp(num(input.taxPct) / 100, 0, 0.9);
     var buffer = clamp(num(input.bufferPct) / 100, 0, 5);
