@@ -85,10 +85,21 @@
     run();
   }
 
-  /* ---------- Quote builder ---------- */
+  /* ---------- Quote & invoice builder (one component; root has data-doc="quote" or "invoice") ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return ('0' + n).slice(-2); }
+  function isoLocal(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function addDays(iso, days) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return '';
+    var d = new Date(+p[0], +p[1] - 1, +p[2] + Math.max(0, Math.round(parseFloat(days) || 0)));
+    return isNaN(d.getTime()) ? '' : isoLocal(d);
+  }
 
-  function bindQuote(root) {
+  function bindDoc(root) {
+    var kind = root.getAttribute('data-doc') === 'invoice' ? 'invoice' : 'quote';
+    var f = $('form', root);
+    var el = f.elements;
     var list = $('#items', root);
     var tpl = function (it) {
       return '<div class="item">' +
@@ -109,47 +120,74 @@
         return { desc: n.querySelector('[name=desc]').value, qty: n.querySelector('[name=qty]').value, unit: n.querySelector('[name=unit]').value };
       });
     }
+    function multiline(v) { return esc(v).replace(/\n/g, '<br>'); }
     function update() {
-      var f = $('#quote-meta', root);
       var its = items();
-      var t = E.quoteTotals(its, f.elements.discount.value, f.elements.salestax.value);
-      var p = $('#preview', root);
+      var inv = kind === 'invoice';
+      var t = inv ? E.invoiceTotals(its, el.discount.value, el.salestax.value, el.paid.value)
+                  : E.quoteTotals(its, el.discount.value, el.salestax.value);
       var lines = its.filter(function (i) { return i.desc || parseFloat(i.unit) > 0; }).map(function (i) {
         var q = parseFloat(i.qty) || 0, u = parseFloat(i.unit) || 0;
         return '<tr><td>' + esc(i.desc) + '</td><td class="num">' + q + '</td><td class="num">' + E.money(u) + '</td><td class="num">' + E.money(q * u) + '</td></tr>';
       }).join('');
-      p.innerHTML =
-        '<div class="q-head"><div><h2>' + esc(f.elements.business.value || 'Your Business Name') + '</h2>' +
-        '<p>' + esc(f.elements.contact.value || '') + '</p></div>' +
-        '<div class="q-meta"><p class="q-title">QUOTE</p><p>No. ' + esc(f.elements.number.value) + '</p><p>Date: ' + esc(f.elements.date.value) + '</p>' +
-        '<p>Valid for ' + esc(f.elements.valid.value) + ' days</p></div></div>' +
-        '<p class="q-to"><strong>Prepared for:</strong> ' + esc(f.elements.client.value || '—') + '</p>' +
+      var meta = inv
+        ? '<p class="q-title">INVOICE</p><p>No. ' + esc(el.number.value) + '</p><p>Date: ' + esc(el.date.value) + '</p>' +
+          '<p>Due: ' + esc(addDays(el.date.value, el.terms.value) || '—') + '</p>'
+        : '<p class="q-title">QUOTE</p><p>No. ' + esc(el.number.value) + '</p><p>Date: ' + esc(el.date.value) + '</p>' +
+          '<p>Valid for ' + esc(el.valid.value) + ' days</p>';
+      $('#preview', root).innerHTML =
+        '<div class="q-head"><div><h2>' + esc(el.business.value || 'Your Business Name') + '</h2>' +
+        '<p>' + esc(el.contact.value || '') + '</p></div>' +
+        '<div class="q-meta">' + meta + '</div></div>' +
+        '<p class="q-to"><strong>' + (inv ? 'Bill to:' : 'Prepared for:') + '</strong> ' + esc(el.client.value || '—') + '</p>' +
         '<table class="q-table"><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr></thead><tbody>' +
         (lines || '<tr><td colspan="4" class="muted">Add a line item</td></tr>') + '</tbody></table>' +
         '<table class="q-totals"><tbody>' +
         '<tr><th>Subtotal</th><td>' + E.money(t.subtotal) + '</td></tr>' +
         (t.discount > 0 ? '<tr><th>Discount</th><td>−' + E.money(t.discount) + '</td></tr>' : '') +
         (t.tax > 0 ? '<tr><th>Sales tax</th><td>' + E.money(t.tax) + '</td></tr>' : '') +
-        '<tr class="total"><th>Total</th><td data-testid="quote-total">' + E.money(t.total) + '</td></tr></tbody></table>' +
-        (f.elements.notes.value ? '<p class="q-notes">' + esc(f.elements.notes.value).replace(/\n/g, '<br>') + '</p>' : '') +
-        (f.elements.credit.checked ? '<p class="q-credit">Made with GigPrice — free pricing tools</p>' : '');
+        (inv
+          ? '<tr><th>Total</th><td>' + E.money(t.total) + '</td></tr>' +
+            (t.paid > 0 ? '<tr><th>Amount paid</th><td>−' + E.money(t.paid) + '</td></tr>' : '') +
+            '<tr class="total"><th>Balance due</th><td data-testid="invoice-balance">' + E.money(t.balance) + '</td></tr>'
+          : '<tr class="total"><th>Total</th><td data-testid="quote-total">' + E.money(t.total) + '</td></tr>') +
+        '</tbody></table>' +
+        (inv && t.total > 0 && t.balance === 0 ? '<p class="q-paid">PAID</p>' : '') +
+        (inv && el.payto.value ? '<p class="q-notes"><strong>How to pay:</strong><br>' + multiline(el.payto.value) + '</p>' : '') +
+        (el.notes.value ? '<p class="q-notes">' + multiline(el.notes.value) + '</p>' : '') +
+        (el.credit.checked ? '<p class="q-credit">Made with GigPrice — free pricing tools</p>' : '');
     }
-    var f = $('#quote-meta', root);
-    if (!f.elements.date.value) f.elements.date.value = new Date().toISOString().slice(0, 10);
-    if (!f.elements.number.value) f.elements.number.value = 'Q-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-01';
-    var pre = store('gp_quote_prefill');
-    if (pre) { addItem({ desc: pre.desc, qty: 1, unit: pre.unit }); try { localStorage.removeItem('gp_quote_prefill'); } catch (e) {} }
-    else addItem({ desc: '', qty: 1, unit: '' });
+    var today = isoLocal(new Date());
+    if (!el.date.value) el.date.value = today;
+    if (!el.number.value) el.number.value = (kind === 'invoice' ? 'INV-' : 'Q-') + today.slice(2).replace(/-/g, '') + '-01';
+    if (kind === 'invoice') {
+      var pre = store('gp_invoice_prefill');
+      if (pre) {
+        ['business', 'contact', 'client', 'discount', 'salestax', 'notes'].forEach(function (k) { if (pre[k] != null && el[k]) el[k].value = pre[k]; });
+        (pre.items && pre.items.length ? pre.items : [{}]).forEach(addItem);
+        try { localStorage.removeItem('gp_invoice_prefill'); } catch (e) {}
+      } else addItem({ desc: '', qty: 1, unit: '' });
+    } else {
+      var q = store('gp_quote_prefill');
+      if (q) { addItem({ desc: q.desc, qty: 1, unit: q.unit }); try { localStorage.removeItem('gp_quote_prefill'); } catch (e) {} }
+      else addItem({ desc: '', qty: 1, unit: '' });
+      var toInv = $('#to-invoice', root);
+      if (toInv) toInv.addEventListener('click', function () {
+        store('gp_invoice_prefill', { business: el.business.value, contact: el.contact.value, client: el.client.value,
+          discount: el.discount.value, salestax: el.salestax.value, notes: '', items: items() });
+        window.location.href = 'invoice.html';
+      });
+    }
     $('#add-item', root).addEventListener('click', function () { addItem({}); update(); });
     $('#print', root).addEventListener('click', function () { window.print(); });
     root.addEventListener('input', update);
+    root.addEventListener('change', update);
     update();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     Array.prototype.forEach.call(document.querySelectorAll('form[data-calc]'), bindCalc);
-    var q = document.getElementById('quote-app');
-    if (q) bindQuote(q);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-doc]'), bindDoc);
     var y = document.getElementById('year');
     if (y) y.textContent = new Date().getFullYear();
   });

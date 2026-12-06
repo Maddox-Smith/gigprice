@@ -71,7 +71,7 @@ footer.site a{color:var(--muted);margin-right:14px}
 .num{text-align:right!important;font-variant-numeric:tabular-nums}
 .q-totals{width:auto;margin-left:auto}.q-totals th{text-align:left;padding:4px 16px 4px 0;font-weight:400}.q-totals td{text-align:right}
 .q-totals .total th,.q-totals .total td{font-weight:800;font-size:1.15rem;border-top:2px solid var(--ink)}
-.q-notes{margin-top:20px;white-space:normal}.q-credit{margin-top:28px;font-size:.75rem;color:var(--muted)}
+.q-notes{margin-top:20px;white-space:normal}.q-paid{display:inline-block;margin-top:16px;border:3px solid var(--brand);color:var(--brand);font-weight:800;letter-spacing:.15em;padding:4px 14px;transform:rotate(-4deg)}.q-credit{margin-top:28px;font-size:.75rem;color:var(--muted)}
 .muted{color:var(--muted)}
 @media print{
   header.site,footer.site,.no-print,.quote-grid>.card{display:none!important}

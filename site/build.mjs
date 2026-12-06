@@ -50,13 +50,13 @@ ${ld}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="./">${LOGO}<span>${esc(cfg.name)}</span></a>
-<nav class="top" aria-label="Main"><a href="./#tools">All tools</a><a href="quote.html">Quote maker</a><a href="about.html">About</a></nav>
+<nav class="top" aria-label="Main"><a href="./#tools">All tools</a><a href="quote.html">Quote maker</a><a href="invoice.html">Invoice maker</a><a href="about.html">About</a></nav>
 </div></header>
 <main id="main"><div class="wrap">
 ${body}
 </div></main>
 <footer class="site"><div class="wrap">
-<p><a href="./">Home</a><a href="quote.html">Quote maker</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms &amp; disclaimer</a></p>
+<p><a href="./">Home</a><a href="quote.html">Quote maker</a><a href="invoice.html">Invoice maker</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms &amp; disclaimer</a></p>
 <p>&copy; <span id="year">2026</span> ${esc(cfg.name)}. Estimates only — not financial, legal or tax advice. Nothing you enter leaves your browser.</p>
 </div></footer>
 ${scripts ? `<script src="${asset('engine.js')}"></script>\n<script src="${asset('app.js')}"></script>` : ''}
@@ -179,7 +179,7 @@ function quotePage() {
   const body = `<div class="no-print"><span class="pill">Free · No signup · Private</span>
 <h1>Printable quote maker</h1>
 <p class="lead">Fill in the details, check the preview, then press <strong>Print / Save PDF</strong>. Choose “Save as PDF” in the print dialog to get a file you can send.</p></div>
-<div class="quote-grid" id="quote-app">
+<div class="quote-grid" id="quote-app" data-doc="quote">
 <div class="card qf">
 <form id="quote-meta" onsubmit="return false">
 <label>Your business name<input name="business" maxlength="80" placeholder="e.g. Sam's Lawn Care"></label>
@@ -194,11 +194,50 @@ function quotePage() {
 <h2>Line items</h2>
 <div id="items"></div>
 <p><button type="button" class="btn-ghost" id="add-item">+ Add line</button> <button type="button" class="btn" id="print">Print / Save PDF</button></p>
+<p><button type="button" class="btn-ghost" id="to-invoice">Job done? Turn this quote into an invoice →</button></p>
 <p class="note">Your details stay in this browser tab. Nothing is sent or stored on a server.</p>
 </div>
 <div id="preview" aria-label="Quote preview"></div>
 </div>`;
   return { path, html: layout({ path, title: `${title} | ${cfg.name}`, description, body, jsonld: [appLd('Printable quote maker', path, description)] }) };
+}
+
+function invoicePage() {
+  const path = 'invoice.html';
+  const title = 'Free Printable Invoice Maker — Simple Invoice PDF, No Signup';
+  const description = 'Make a simple, printable invoice for a side job: line items, deposit paid, balance due and due date. Print or save as PDF. Nothing is uploaded.';
+  const body = `<div class="no-print"><span class="pill">Free · No signup · Private</span>
+<h1>Printable invoice maker</h1>
+<p class="lead">Job finished? Fill in what you did, check the preview, then press <strong>Print / Save PDF</strong>. Choose “Save as PDF” in the print dialog to get a file you can send.</p></div>
+<div class="quote-grid" id="invoice-app" data-doc="invoice">
+<div class="card qf">
+<form id="invoice-meta" onsubmit="return false">
+<label>Your business name<input name="business" maxlength="80" placeholder="e.g. Sam's Lawn Care"></label>
+<label>Your contact details<textarea name="contact" rows="2" maxlength="200" placeholder="Phone or email"></textarea></label>
+<label>Bill to (customer name)<input name="client" maxlength="80"></label>
+<div class="two"><label>Invoice number<input name="number" maxlength="30"></label><label>Invoice date<input name="date" type="date"></label></div>
+<div class="two"><label>Payment due in (days)<input name="terms" type="number" min="0" value="7"></label><label>Discount ($)<input name="discount" type="number" min="0" step="0.01" value="0"></label></div>
+<div class="two"><label>Sales tax rate (%) <small class="muted">— only if required</small><input name="salestax" type="number" min="0" step="0.01" value="0"></label><label>Already paid / deposit ($)<input name="paid" type="number" min="0" step="0.01" value="0"></label></div>
+<label>How to pay<textarea name="payto" rows="2" maxlength="300" placeholder="e.g. Cash or check made out to the name above"></textarea></label>
+<label>Notes<textarea name="notes" rows="2" maxlength="600" placeholder="e.g. Thank you for your business!"></textarea></label>
+<label><input name="credit" type="checkbox" checked style="width:auto"> Show “Made with GigPrice” footer</label>
+</form>
+<h2>Line items</h2>
+<div id="items"></div>
+<p><button type="button" class="btn-ghost" id="add-item">+ Add line</button> <button type="button" class="btn" id="print">Print / Save PDF</button></p>
+<p class="note">Your details stay in this browser tab. Nothing is sent or stored on a server. When the balance reaches $0, the invoice is stamped PAID — handy as a receipt.</p>
+</div>
+<div id="preview" aria-label="Invoice preview"></div>
+</div>
+<div class="content no-print">
+<h2>What to put on an invoice</h2>
+<p>Your name or business name and how to reach you, the customer’s name, an invoice number, the date, what you did, the amount, and when and how to pay. Give every invoice its own number (for example INV-261206-01, -02 …) and keep a copy — it is your record of income.</p>
+<h2>Quote vs. invoice</h2>
+<p>A quote is the price you offer <em>before</em> the job. An invoice asks for payment <em>after</em> the job (or records a deposit). On the <a href="quote.html">quote maker</a>, press “Turn this quote into an invoice” to copy your details and line items here.</p>
+<h2>Getting paid safely</h2>
+<p>Only share payment details you are comfortable making public to that customer. If you are under 18, agree with a parent or guardian how you will be paid (cash, check, or a parent’s payment app) before sending an invoice. Do not add sales tax unless the rules where you live require it.</p>
+</div>`;
+  return { path, html: layout({ path, title: `${title} | ${cfg.name}`, description, body, jsonld: [appLd('Printable invoice maker', path, description)] }) };
 }
 
 function indexPage() {
@@ -208,6 +247,7 @@ function indexPage() {
     ...data.tools.map((t) => ({ href: `${t.slug}.html`, label: t.h1, text: t.lead })),
     { href: 'freelance-rate-calculator.html', label: 'Freelance hourly rate calculator', text: 'Work backwards from your income goal to the rate you need, including tax and time off.' },
     { href: 'quote.html', label: 'Printable quote maker', text: 'Turn any price into a clean quote you can print or save as PDF.' },
+    { href: 'invoice.html', label: 'Printable invoice maker', text: 'Bill for a finished job: deposit, balance due and due date. Print or save as PDF.' },
   ];
   const body = `<section class="hero">
 <span class="pill">Free · No signup · Nothing leaves your browser</span>
@@ -233,6 +273,7 @@ const pages = [
   ...data.tools.map(toolPage),
   freelancePage(),
   quotePage(),
+  invoicePage(),
   simplePage('about.html', 'About', 'About GigPrice, a free set of pricing tools for side hustles and small service jobs.', `<h1>About GigPrice</h1>
 <p>GigPrice is a small, independent project that helps people starting side hustles and small service jobs price their work fairly. It was started by a young founder who wanted clear answers to “how much should I charge?” — answers that show the math instead of quoting a vague average.</p>
 <p>Every tool is free, works without an account, and runs entirely in your browser. We may later offer optional paid templates or show clearly-labelled ads or affiliate links to keep the site running; the calculators will stay free.</p>

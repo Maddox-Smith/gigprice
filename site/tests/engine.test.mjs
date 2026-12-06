@@ -123,6 +123,17 @@ test('quote totals with discount and tax', () => {
   assert.equal(E.quoteTotals([{ qty: 1, unit: 10 }], 999, 0).total, 0);
 });
 
+test('invoice totals: paid amount and balance due', () => {
+  const t = E.invoiceTotals([{ qty: 2, unit: 50 }, { qty: 1, unit: 25 }], 25, 10, 30);
+  close(t.total, 110); close(t.paid, 30); close(t.balance, 80);
+  const full = E.invoiceTotals([{ qty: 1, unit: 77 }], 0, 0, 500); // overpayment is capped at the total
+  close(full.paid, 77); assert.equal(full.balance, 0);
+  const bad = E.invoiceTotals([{ qty: 1, unit: 40 }], 0, 0, 'abc');
+  close(bad.paid, 0); close(bad.balance, 40);
+  const cents = E.invoiceTotals([{ qty: 3, unit: 0.1 }], 0, 0, 0.3); // float rounding must not leave a 0.0000001 balance
+  assert.equal(cents.balance, 0);
+});
+
 test('money formatting', () => {
   assert.equal(E.money(1234.5), '$1,234.50');
 });

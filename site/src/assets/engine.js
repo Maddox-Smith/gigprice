@@ -156,11 +156,19 @@
     return { subtotal: subtotal, discount: disc, tax: tax, total: taxable + tax };
   }
 
+  /* Invoice totals: quote totals plus amount already paid (deposit) and balance due. */
+  function invoiceTotals(items, discount, taxRatePct, paid) {
+    var t = quoteTotals(items, discount, taxRatePct);
+    t.paid = clamp(num(paid), 0, t.total);
+    t.balance = Math.max(0, Math.round((t.total - t.paid) * 100) / 100);
+    return t;
+  }
+
   function money(v) {
     return '$' + (Math.round(num(v) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  var api = { priceJob: priceJob, freelanceRate: freelanceRate, quoteTotals: quoteTotals, roundUp: roundUp, money: money, models: models };
+  var api = { priceJob: priceJob, freelanceRate: freelanceRate, quoteTotals: quoteTotals, invoiceTotals: invoiceTotals, roundUp: roundUp, money: money, models: models };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GigEngine = api;
 })(typeof self !== 'undefined' ? self : this);
